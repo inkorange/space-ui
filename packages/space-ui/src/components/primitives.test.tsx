@@ -389,9 +389,22 @@ describe("Dialog", () => {
     expect(out).not.toMatch(/aria-describedby/);
     expect(out).toMatch(/<h2[^>]*>Save your planet<\/h2>/);
   });
-  it("Trigger and Close clone their child buttons", () => {
+  it("leaves a closed dialog's contents out of the server render", () => {
     const out = html(
       <Dialog>
+        <Dialog.Trigger><button type="button">open</button></Dialog.Trigger>
+        <Dialog.Content>
+          <Dialog.Title>Hidden until opened</Dialog.Title>
+        </Dialog.Content>
+      </Dialog>
+    );
+    expect(out).toContain("<dialog");
+    expect(out).not.toContain("Hidden until opened");
+  });
+
+  it("Trigger and Close clone their child buttons", () => {
+    const out = html(
+      <Dialog open onOpenChange={() => {}}>
         <Dialog.Trigger><button type="button" className="t">open</button></Dialog.Trigger>
         <Dialog.Content>
           <Dialog.Close><button type="button" className="c">Cancel</button></Dialog.Close>

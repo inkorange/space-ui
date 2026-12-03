@@ -27,6 +27,30 @@ describe("Dialog behaviour", () => {
     </Dialog>
   );
 
+  it("renders no contents until it first opens, and keeps them after closing", async () => {
+    const user = userEvent.setup();
+    render(<Basic />);
+    expect(screen.queryByText("Add to a system")).toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Open" }));
+    expect(screen.getByText("Add to a system")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Done" }));
+    expect(dialogOpen()).toBe(false);
+    expect(screen.getByText("Add to a system")).toBeInTheDocument();
+  });
+
+  it("renders its contents at once when it starts open", () => {
+    render(
+      <Dialog open onOpenChange={() => {}}>
+        <Dialog.Content>
+          <Dialog.Title>Already open</Dialog.Title>
+        </Dialog.Content>
+      </Dialog>,
+    );
+    expect(screen.getByText("Already open")).toBeInTheDocument();
+  });
+
   it("opens from its trigger and closes from its close button", async () => {
     const user = userEvent.setup();
     const onOpenChange = vi.fn();
