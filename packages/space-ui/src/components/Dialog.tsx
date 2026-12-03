@@ -153,6 +153,14 @@ export function Content({ size = "3", maxWidth, className, style, children, ...r
   // the content and ends up released over the backdrop would close the
   // dialog on mouseup even though the gesture began inside it.
   const pointerDownOnBackdrop = useRef(false);
+  // The contents render from the first open on, not before. A closed dialog
+  // is invisible, but its contents were still in the server-rendered HTML:
+  // an app with sign-up, feedback and confirm dialogs in its header shipped
+  // ~46 KB of hidden markup on every page, which a host billing cached pages
+  // by size (Vercel ISR) charges for on every render. Once opened they stay
+  // mounted, so state and close animations behave exactly as before.
+  const [opened, setOpened] = useState(d.open);
+  if (d.open && !opened) setOpened(true);
 
   // Imperative <dialog> API follows the declarative open prop (handles the
   // delayed first open of AccountsIntroModal's 900ms timer too).
@@ -223,7 +231,7 @@ export function Content({ size = "3", maxWidth, className, style, children, ...r
         if (!d.alert && e.target === ref.current && pointerDownOnBackdrop.current) d.setOpen(false);
       }}
     >
-      <div className={styles.inner}>
+      {opened && <div className={styles.inner}>
         {/* Every dialog gets the same dismiss affordance in the same place.
             Alert dialogs are excluded on purpose: they ask a question that
             wants an explicit answer, and a corner X is an ambiguous one. */}
@@ -238,7 +246,7 @@ export function Content({ size = "3", maxWidth, className, style, children, ...r
           </button>
         )}
         {children}
-      </div>
+      </div>}
     </dialog>
   );
 }
