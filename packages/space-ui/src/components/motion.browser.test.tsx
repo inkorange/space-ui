@@ -64,11 +64,14 @@ describe("the global motion switch", () => {
       .filter((a) => /rimRotate/.test(named(a)));
 
     expect(rims.length, "the rim should still be animating").toBe(1);
-    const target = rims[0].effect?.target as Element;
-    const pseudo = (rims[0].effect as KeyframeEffect & { pseudoElement?: string | null })
-      .pseudoElement;
-    expect(target).toBe(button);
-    expect(pseudo, "the rim animation must target ::before, not the button itself").toBe("::before");
+    // `target` and `pseudoElement` are KeyframeEffect's, not the base
+    // AnimationEffect's, which is all `Animation.effect` promises.
+    const effect = rims[0].effect as KeyframeEffect;
+    expect(effect.target).toBe(button);
+    expect(
+      effect.pseudoElement,
+      "the rim animation must target ::before, not the button itself",
+    ).toBe("::before");
   });
 
   it("stills everything ambient when an ancestor says so", async () => {
