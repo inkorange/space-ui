@@ -46,7 +46,14 @@ that wants the palette and the scales without the components).
    palette is not entitled to decide contrast, meaning or data legibility.
    `data-sp-ground` (`deep`, `raised`, `bright`) raises `--sp-ground-color`,
    the surface behind the glass. That is a luminance axis, not a light mode.
-5. **Style with tokens, never raw lengths or colours.** `var(--spacing-md)`,
+5. **To calm the motion, use the attribute, not a hundred props.** Every
+   control animates its rim by default. `data-sp-motion="off"` on the document
+   stills the ambient motion of everything inside it; on one element it stills
+   that subtree. `animated={false}` remains the per-component lever. Do not
+   reach for `animation: none` against the class names — they are hashed by
+   the bundler and will change. A Loader is exempt by design: its motion is
+   the progress report, not ambience.
+6. **Style with tokens, never raw lengths or colours.** `var(--spacing-md)`,
    not `16px`. Spacing is an 8pt grid — every step is a multiple of
    `--sp-grid-base-size`. Corners come from `--sp-radius-sm/-md/-lg/-xl`, all
    derived from `--sp-radius-base-size`, with `--sp-radius-full` for a pill
@@ -59,24 +66,24 @@ that wants the palette and the scales without the components).
    match. Colour is a named role: `primary` for emphasis, `success`,
    `warning`, `danger` and `accent` for status, with `-solid`, `-text`,
    `-soft`, `-border`, `-glow` and `-deep` saying which job within the role.
-6. **Override a component token on a class, not with an inline style.** An
+7. **Override a component token on a class, not with an inline style.** An
    inline style wins over every media and container query the consumer will
    later write.
 
    ```css
    .featured { --sp-carousel-view-count: 2.5; }
    ```
-7. **Boolean props default to false**, so `<Button fullWidth />` is the idiom,
+8. **Boolean props default to false**, so `<Button fullWidth />` is the idiom,
    not `fullWidth={true}`. The one exception is `animated`, which defaults to
    true.
-8. **Selection components are controlled through `onValueChange`** — Select,
+9. **Selection components are controlled through `onValueChange`** — Select,
    Slider, RadioGroup, CheckboxGroup, Tabs. Native text inputs (TextField,
    TextArea) keep React's own `value` and `onChange`.
-9. **Keyboard support and ARIA are already inside each component.** Roving
+10. **Keyboard support and ARIA are already inside each component.** Roving
    tabindex, arrow-key navigation, Escape handling, `aria-checked`,
    `aria-expanded` and `aria-current` are implemented; do not re-declare them
    from outside. Do pass `aria-label` where a control has no visible label.
-10. **Nothing touches the DOM at import time.** Components that measure do it in
+11. **Nothing touches the DOM at import time.** Components that measure do it in
    effects, so the entry point imports cleanly in a server build. Components
    needing the top layer use the platform popover API, so no portal target has
    to be provided.

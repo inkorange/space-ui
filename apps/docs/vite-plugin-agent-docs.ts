@@ -77,6 +77,15 @@ const USAGE_RULES: Array<{ rule: string; detail: string; code?: string }> = [
 <html data-sp-palette="nebula" data-sp-ground="raised">`,
   },
   {
+    rule: "To calm the motion, use the attribute, not a hundred props",
+    detail:
+      "Every control orbits a lit arc around its rim by default. data-sp-motion=\"off\" stills the ambient motion of everything inside it — on the document for the application, or on one element for one subtree such as a long scrolling list. It needs no extra import and it reaches panels that portal to the end of <body>. animated={false} is still the per-component lever. Never write animation: none against the component class names: they are hashed by the bundler and will change. A Loader is exempt by design, because its motion reports progress rather than atmosphere, and prefers-reduced-motion is already honoured without the attribute.",
+    code: `<html data-sp-motion="off">
+
+// or one subtree, from CSS you own
+.long-list { --sp-motion: paused; }`,
+  },
+  {
     rule: "Style with tokens, never with raw lengths or colours",
     detail:
       "Spacing comes from the step scale, corners from --sp-radius-sm/-md/-lg/-xl, control heights from the ladder, colour from a named role. A raw px value puts the layout off the 8pt grid the whole library shares. Both scales derive from one base each (--sp-grid-base-size, --sp-radius-base-size), so a consumer retunes the rhythm or the rounding with a single value.",

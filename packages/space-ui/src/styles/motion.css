@@ -1,0 +1,27 @@
+/* The global motion switch.
+ *
+ * `data-sp-motion="off"` on any ancestor — usually <html> — stills the ambient
+ * motion of every component inside it. Before this existed, `animated={false}`
+ * was the only lever and it was per component, so a page of a hundred controls
+ * meant a hundred props, and an app that wanted the whole library calm had to
+ * reach for `animation: none !important` against hashed class names.
+ *
+ * An attribute rather than a provider: the library has no context by design,
+ * and an attribute on an ancestor also reaches panels that portal to the end
+ * of <body>, which a React provider around the page would miss. It is the same
+ * mechanism `data-sp-palette` and `data-sp-ground` already use, so one page can
+ * carry all three.
+ *
+ * Paused, not cancelled. An animation paused before its first frame holds 0%,
+ * which for the rim is the designed sunlit angle and for the glint is parked
+ * out of view — the same still frame `animated={false}` draws. Switching it off
+ * on a page that has been running freezes each rim where it stands instead,
+ * which reads as the motion settling rather than snapping back. A paused
+ * animation costs nothing per frame either way.
+ *
+ * Scoped to the attribute's own subtree, so `data-sp-motion="off"` on a
+ * scrolling list calms that list while the rest of the page keeps moving.
+ */
+[data-sp-motion="off"] {
+  --sp-motion: paused;
+}

@@ -12,7 +12,7 @@
     "icons": "pnpm --filter docs icons"
   },
   "devDependencies": {
-    "@changesets/cli": "^2.29.0"
+    "@changesets/cli": "^2.31.1"
   },
   "packageManager": "pnpm@10.33.0",
   "pnpm": {

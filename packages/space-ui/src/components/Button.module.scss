@@ -7,10 +7,20 @@
 
 /* Registered as a real <angle> so the browser interpolates it smoothly —
    drives the `from` of every rim conic gradient so the sunlit arc can orbit
-   the pill's edge instead of sitting fixed at the upper-left terminator. */
+   the pill's edge instead of sitting fixed at the upper-left terminator.
+
+   `inherits: false` is load-bearing, not tidiness. An inheriting custom
+   property that animates invalidates the style of every descendant on every
+   frame, and custom-property animations run on the main thread — so a page of
+   a hundred buttons spent its frame budget recalculating the style of their
+   labels, icons and stars, none of which read the angle. A consumer measured
+   ~295 elements restyled per frame on an idle page, with style recalc at 61%
+   of main-thread time; the rim only ever needed to reach the one pseudo-element
+   that draws it. The animation therefore runs on ::before (below), which is
+   where the conic gradient lives. */
 @property --_rim-angle {
   syntax: "<angle>";
-  inherits: true;
+  inherits: false;
   initial-value: 210deg;
 }
 
@@ -45,18 +55,23 @@
   backdrop-filter: blur(6px);
   box-shadow: 0 4px 24px rgb(var(--sp-shadow-rgb) / 0.55);
   transition: transform 0.18s ease, box-shadow 0.35s ease;
-  /* The lit arc slowly orbits the rim, like the sun tracking around the limb. */
-  animation: rimRotate 12s linear infinite;
 
   /* Terminator rim: a conic border, brightest where the "sun" hits, decaying
      around the dark side — same story as the planet limb. The `from` angle is
-     animated (see rimRotate) so the bright arc travels around the edge. */
+     animated (see rimRotate) so the bright arc travels around the edge.
+
+     The animation sits HERE rather than on the button, because this is the only
+     box that reads --_rim-angle. See the @property note above: on the button it
+     cost every descendant a style recalc per frame. */
   &::before {
     content: "";
     position: absolute;
     inset: 0;
     border-radius: inherit;
     padding: 1px;
+    /* The lit arc slowly orbits the rim, like the sun tracking around the limb. */
+    animation: rimRotate 12s linear infinite;
+    animation-play-state: var(--sp-motion, running);
     background: conic-gradient(
       from var(--_rim-angle),
       rgb(var(--sp-rim-rgb) / 0.95),
@@ -74,8 +89,15 @@
   }
 
   /* Glint sweep: a thin streak of starlight crossing the glass every ~7s.
-     Animates `left` (percent of the BUTTON), not translateX (percent of the
-     34px streak itself), so the sweep spans the full width of wide buttons. */
+     Animates `transform`, which the compositor can run on its own thread —
+     `left` was layout-and-paint on every frame of a 7s loop, for every button
+     on the page, including the 64% of the cycle when the streak is parked.
+
+     The layer is the BUTTON's width with the streak painted into its left
+     edge, rather than a 34px element: translateX is a percentage of the
+     element itself, so a 34px box could only ever carry the streak 34px.
+     Sized to the button, translateX(100%) carries it one full button width and
+     a wide button still gets the sweep end to end. */
   &::after {
     content: "";
     position: absolute;
@@ -85,12 +107,17 @@
        the 34px streak plus its skew overhang. A percent park (-18% of the
        button) left half the streak visible inside small buttons when idle. */
     left: -64px;
-    width: 34px;
+    width: 100%;
     background: linear-gradient(105deg, transparent, rgb(var(--sp-glint-rgb) / 0.38), transparent);
+    /* The streak itself: 34px of the layer, at its left edge, never repeated. */
+    background-size: 34px 100%;
+    background-repeat: no-repeat;
+    background-position: 0 0;
     transform: skewX(-18deg);
     /* linear: ease-in-out decelerated the streak near the right edge, which on
        small buttons (short travel) read as the glint lingering on the right. */
     animation: glintSweep 7s linear infinite;
+    animation-play-state: var(--sp-motion, running);
     pointer-events: none;
   }
 
@@ -158,11 +185,14 @@
   width: 28px;
   height: 28px;
   min-height: 0;
-  animation: none;
   backdrop-filter: none;
 
   &::before {
-    /* Fixed sunlit-arc angle instead of the animated one. */
+    /* Fixed sunlit-arc angle instead of the animated one, and the animation
+       off at its source — the rim now animates on this pseudo-element, so
+       stilling the button itself (which is where this used to say
+       `animation: none`) would no longer reach it. */
+    animation: none;
     background: conic-gradient(
       from 210deg,
       rgb(var(--sp-rim-rgb) / 0.95),
@@ -238,6 +268,7 @@
   /* Position, delay, and duration come inline from the component — seeded per
      button instance so no two buttons share a star arrangement. */
   animation: twinkle 3.4s ease-in-out infinite;
+  animation-play-state: var(--sp-motion, running);
 }
 
 @keyframes twinkle {
@@ -251,24 +282,29 @@
 }
 
 @keyframes glintSweep {
-  /* Fixed px park on the left (fully hidden at any width) and a calc() exit
-     that clears the right edge of any button plus the skew overhang. */
-  0%, 64% { left: -64px; }
-  72% { left: calc(100% + 30px); }
-  100% { left: calc(100% + 30px); }
+  /* Parked (the layer's own -64px offset keeps the streak out of view), then a
+     translate of one button width plus 94px — the 64px park plus the 30px the
+     old `left` exit cleared the right edge by, so the travel is unchanged.
+     skewX is restated in both frames: a transform list replaces the static
+     one wholesale, and dropping the skew mid-animation would square the streak. */
+  0%, 64% { transform: skewX(-18deg) translateX(0); }
+  72%, 100% { transform: skewX(-18deg) translateX(calc(100% + 94px)); }
 }
 
 /* `animated={false}` stills the orbiting rim, the glint sweep and the stars.
    The glass, rim and shading stay — the look is the component, only its
-   motion is a choice. Mirrors the reduced-motion block below. */
-.spaceButton[data-animated="false"],
+   motion is a choice. Mirrors the reduced-motion block below.
+
+   ::before, not the button itself: the rim animation moved onto the
+   pseudo-element that draws it. */
+.spaceButton[data-animated="false"]::before,
 .spaceButton[data-animated="false"]::after,
 .spaceButton[data-animated="false"] .star {
   animation: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .spaceButton,
+  .spaceButton::before,
   .spaceButton::after,
   .star {
     animation: none;

@@ -2769,6 +2769,14 @@ nav.ladle-aside a:focus-visible {
   color: var(--docs-text);
 }
 
+/* Separated by a hairline rather than only by a gap: the motion switch is a
+   different axis from the colour above it, and reads as one of the palette
+   dots' siblings otherwise. */
+.docs-palette-switch__motion {
+  padding-top: 8px;
+  border-top: 1px solid var(--docs-hairline);
+}
+
 .docs-palette-switch__dot:focus-visible,
 .docs-palette-switch__ground:focus-visible,
 .docs-palette-switch__reset:focus-visible {

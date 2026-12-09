@@ -153,7 +153,14 @@ export const Presets = () => {
    * its hue does not survive.
    */
   const apply = (id: PaletteId, ground: Ground) =>
-    writePalette(applied === id ? { palette: null, ground: "deep" } : { palette: id, ground });
+    // Spread the stored state so this page's colour controls leave the motion
+    // switch — which lives in the sidebar, and is nothing to do with colour —
+    // exactly where the reader set it.
+    writePalette(
+      applied === id
+        ? { ...readPalette(), palette: null, ground: "deep" }
+        : { ...readPalette(), palette: id, ground },
+    );
 
   return (
     <div className="docs-page">
@@ -188,7 +195,8 @@ export const Presets = () => {
                 onGround={(next) => {
                   setGrounds((prev) => ({ ...prev, [palette.id]: next }));
                   // Keep the document in step if this palette is the applied one.
-                  if (applied === palette.id) writePalette({ palette: palette.id, ground: next });
+                  if (applied === palette.id)
+                    writePalette({ ...readPalette(), palette: palette.id, ground: next });
                 }}
                 applied={applied === palette.id}
                 onApply={() => apply(palette.id, ground)}

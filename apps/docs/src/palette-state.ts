@@ -24,11 +24,14 @@ export const GROUNDS = [
 
 export type PaletteId = (typeof PALETTES)[number]["id"];
 export type Ground = (typeof GROUNDS)[number]["id"];
+/** The ambient-motion switch. `on` is the shipped default. */
+export type Motion = "on" | "off";
 
 /** `palette: null` is the shipped default: no attribute, tokens.css alone. */
 export interface PaletteState {
   palette: PaletteId | null;
   ground: Ground;
+  motion: Motion;
 }
 
 const KEY = "docs-palette";
@@ -37,7 +40,7 @@ const CHANGED = "docs-palette-change";
 const isPalette = (v: unknown): v is PaletteId => PALETTES.some((p) => p.id === v);
 const isGround = (v: unknown): v is Ground => GROUNDS.some((g) => g.id === v);
 
-export const DEFAULT_STATE: PaletteState = { palette: null, ground: "deep" };
+export const DEFAULT_STATE: PaletteState = { palette: null, ground: "deep", motion: "on" };
 
 /** What is stored, or the default. Never throws: a hand-edited or stale
  *  localStorage value must not take the gallery down. */
@@ -46,10 +49,11 @@ export const readPalette = (): PaletteState => {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) ?? "null") as unknown;
     if (!raw || typeof raw !== "object") return DEFAULT_STATE;
-    const { palette, ground } = raw as Record<string, unknown>;
+    const { palette, ground, motion } = raw as Record<string, unknown>;
     return {
       palette: isPalette(palette) ? palette : null,
       ground: isGround(ground) ? ground : "deep",
+      motion: motion === "off" ? "off" : "on",
     };
   } catch {
     return DEFAULT_STATE;
@@ -68,6 +72,11 @@ export const writePalette = (next: PaletteState) => {
     delete root.dataset.spPalette;
     delete root.dataset.spGround;
   }
+  // Independent of the palette: a page can be still in any colour. Written the
+  // way a consumer writes it, and absent when motion is on — the default is
+  // the absence of the attribute, not a value of it.
+  if (next.motion === "off") root.dataset.spMotion = "off";
+  else delete root.dataset.spMotion;
   try {
     localStorage.setItem(KEY, JSON.stringify(next));
   } catch {
