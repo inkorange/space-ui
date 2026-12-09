@@ -259,6 +259,15 @@
      page, and the panels sit in the room they were drawn for. */
   --sp-ground-color: #05070f;
 
+  /**
+   * @token --sp-motion Whether the library's ambient motion plays —
+   *   `running` (the default) or `paused`. Prefer the attribute:
+   *   `data-sp-motion="off"` on any ancestor stills every component inside
+   *   it at once. Set this token directly only to reach a subtree from CSS
+   *   you already own.
+   */
+  --sp-motion: running;
+
   --sp-glass-text: #eaf2ff;        /* text sitting on a glass surface   */
   --sp-focus-ring: #9cc0ff;        /* keyboard focus outline            */
 

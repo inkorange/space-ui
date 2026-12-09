@@ -10,10 +10,19 @@
 
 /* Registered as a real <angle> so the browser interpolates it smoothly —
    drives the `from` of the rim conic gradient so the sunlit arc orbits the
-   control's edge (matches SpaceButton). */
+   control's edge (matches SpaceButton).
+
+   `inherits: false`, and it must stay in step with Button.module.scss's
+   identical declaration — @property is global, so the later of the two wins
+   and a disagreement would make the behaviour depend on stylesheet order.
+   Inheriting cost every descendant of every control a style recalculation on
+   every frame (a consumer measured ~295 elements restyled per idle frame).
+   Nothing below the control reads the angle: the rim is drawn by these
+   classes' own background, on the same element the animation runs on, so the
+   property has no reason to travel. */
 @property --_rim-angle {
   syntax: "<angle>";
-  inherits: true;
+  inherits: false;
   initial-value: 210deg;
 }
 
@@ -64,6 +73,7 @@ $glass:
   transition: box-shadow 0.3s ease;
   /* The lit arc slowly orbits the rim, in sync with SpaceButton. */
   animation: rimRotate 12s linear infinite;
+  animation-play-state: var(--sp-motion, running);
 
   &:hover:not(:disabled) {
     /* Hover = the glass catching more starlight: an inner nebula glow plus an
@@ -154,6 +164,7 @@ $glass:
   border: 1px solid transparent;
   border-radius: var(--sp-radius-xl);
   animation: rimRotate 12s linear infinite;
+  animation-play-state: var(--sp-motion, running);
   background:
     #{$glass} padding-box,
     conic-gradient(
@@ -206,6 +217,7 @@ $glass:
   border: 1px solid transparent;
   border-radius: var(--sp-control-radius-size);
   animation: rimRotate 12s linear infinite;
+  animation-play-state: var(--sp-motion, running);
   background:
     #{$stars},
     #{$glass},

@@ -72,6 +72,9 @@ export const EXPECTED_TOKENS = [
   "--sp-glass-text", "--sp-focus-ring",
   // The dark surface the glass is lit against, which palettes raise.
   "--sp-ground-color",
+  // The global motion switch: `running` or `paused`, re-pointed by
+  // motion.css when an ancestor carries data-sp-motion="off".
+  "--sp-motion",
   "--sp-ember-glass-rgb", "--sp-ember-glass-deep-rgb", "--sp-ember-sheen-rgb",
   "--sp-ember-rim-rgb", "--sp-ember-glow-rgb",
   "--spacing-xs", "--spacing-sm", "--spacing-md", "--spacing-lg", "--spacing-xl", "--spacing-2xl",

@@ -42,6 +42,12 @@
  *   To build your own, the generator at
  *   https://space-components.vercel.app/?story=palettes--generator writes the
  *   file from three colours and the two base lengths.
+ * - The motion is yours to stop. Every control orbits a lit arc around its
+ *   rim; `data-sp-motion="off"` on the document stills the ambient motion of
+ *   everything inside it, and on one element stills that subtree. No extra
+ *   import, and it reaches portalled panels that a React provider would miss.
+ *   `animated={false}` is still the per-component lever. A Loader keeps
+ *   turning either way: its motion reports progress rather than atmosphere.
  *
  * The full generated reference, including every token each component accepts,
  * is at https://space-components.vercel.app/llms.txt
@@ -55,6 +61,11 @@
 // one attribute at a time. tokens.css is still exported separately for
 // anyone who wants to read or extend the defaults.
 import "./styles/tokens.css";
+// The global motion switch travels with the components rather than being an
+// opt-in file: `data-sp-motion="off"` has to work for a consumer who imported
+// nothing but styles.css, because the reason to reach for it is a page that is
+// already too busy.
+import "./styles/motion.css";
 
 export { Text, type TextProps } from "./components/Text";
 export { Heading, type HeadingProps } from "./components/Heading";

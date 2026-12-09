@@ -198,6 +198,25 @@ stays glass, so text on it keeps its measured contrast at every level. See them
 side by side in the [palette
 gallery](https://space-components.vercel.app/?story=palettes--presets).
 
+### Stilling the motion
+
+Every control carries ambient motion: the lit arc orbits its rim, a glint
+sweeps the glass, stars twinkle inside a button. `animated={false}` turns it
+off one component at a time. To calm a whole page at once, set one attribute:
+
+```html
+<html data-sp-motion="off">
+```
+
+It needs no extra import, it cascades like any other attribute — so a
+scrolling list can be still while the rest of the page keeps moving — and
+because it travels through the DOM rather than through React, it also reaches
+panels that portal out to the end of `<body>`.
+
+What stops is ambience, not information: a Loader keeps turning, because a
+still loader claims the work has finished. `prefers-reduced-motion: reduce` is
+already honoured without the attribute, and stops the same ambient motion.
+
 **Build your own in the browser.** The [token
 generator](https://space-components.vercel.app/?story=palettes--generator) asks
 five questions — glass, light, accent, and the two base lengths — and writes

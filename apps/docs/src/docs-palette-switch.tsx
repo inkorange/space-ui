@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from "react";
+import { Switch } from "@inkorange/space-ui";
 import {
   GROUNDS,
   PALETTES,
@@ -62,6 +63,19 @@ export const PaletteSwitch = () => {
             <span className="docs-palette-switch__chip" style={DOT} />
           </button>
         ))}
+      </div>
+
+      {/* The motion switch is the library's own Switch, which is the honest
+          demonstration: the control that stills the ambient motion is itself
+          one of the components that stops moving. Independent of the palette,
+          so it sits outside that condition. */}
+      <div className="docs-palette-switch__motion">
+        <Switch
+          checked={state.motion === "on"}
+          onCheckedChange={(on) => set({ motion: on ? "on" : "off" })}
+        >
+          Motion
+        </Switch>
       </div>
 
       {/* The ground only means anything once a palette is chosen: the default
