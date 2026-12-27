@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-// Shoots both README images from the live gallery:
+// Shoots the README images from the live gallery:
 //
 //   .github/assets/components.jpg  — the component stickersheet
 //   .github/assets/doc-screen.jpg  — the docs site itself, sidebar and all
+//   .github/assets/generator.jpg   — the token generator, dials and live preview
 //
 // Both used to be produced by hand: the stickersheet was a drawing of the
 // components rather than the components, and the doc-screen was a manual
@@ -72,7 +73,7 @@ const toJpeg = async (page, pngBuffer) =>
 
 const browser = await chromium.launch();
 
-const shoot = async ({ name, url, width, height, scale, clip, selector, settle = 700 }) => {
+const shoot = async ({ name, url, width, height, scale, clip, selector, scrollTo, settle = 700 }) => {
   const page = await browser.newPage({
     viewport: { width, height },
     deviceScaleFactor: scale,
@@ -100,6 +101,26 @@ const shoot = async ({ name, url, width, height, scale, clip, selector, settle =
         " radial-gradient(120% 90% at 15% -10%, rgba(20, 40, 90, 0.55), transparent 60%)," +
         " var(--docs-void); }",
     });
+  }
+
+  // Some pages are worth photographing below the fold. Scroll by the content
+  // rather than by a pixel count: a number would quietly reframe the shot the
+  // next time the copy above it grows a line.
+  if (scrollTo) {
+    await page.locator(scrollTo.selector).waitFor({ timeout: 15_000 });
+    await page.evaluate(({ selector: sel, headroom = 0 }) => {
+      const el = document.querySelector(sel);
+      el.scrollIntoView({ block: "start", behavior: "instant" });
+      // scrollIntoView lands the element flush against the top edge, which
+      // shaves the eyebrow label above a section heading. Back off a little.
+      for (let n = el.parentElement; n; n = n.parentElement) {
+        if (n.scrollHeight > n.clientHeight + 1) {
+          n.scrollTop -= headroom;
+          return;
+        }
+      }
+      document.scrollingElement.scrollTop -= headroom;
+    }, scrollTo);
   }
 
   const target = selector ? page.locator(selector) : page;
@@ -143,6 +164,22 @@ await shoot({
   height: 900,
   scale: 1.5,
   clip: { x: 0, y: 0, width: 1440, height: 860 },
+  settle: 1100,
+});
+
+// The token generator, in the gallery's own chrome: six dials on the left and
+// the specimen they repaint on the right. Shot below the fold on purpose —
+// the hero copy above it says nothing a reader of the README has not already
+// read, and the dials beside their live result are the whole argument.
+await shoot({
+  name: "generator.jpg",
+  url: `${base}/?story=palettes--generator`,
+  width: 1440,
+  height: 900,
+  scale: 1.5,
+  // The section, not the grid inside it, so the eyebrow and the heading that
+  // name what the dials are come along with them.
+  scrollTo: { selector: ".docs-section:has(.docs-generator)", headroom: 24 },
   settle: 1100,
 });
 

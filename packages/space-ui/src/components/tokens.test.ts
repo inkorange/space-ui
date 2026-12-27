@@ -25,6 +25,7 @@ export const EXPECTED_TOKENS = [
   "--sp-autocomplete-panel-max-height", "--sp-autocomplete-option-highlight-color",
   "--sp-pagination-item-size",
   "--sp-popover-panel-max-width",
+  "--sp-toast-max-width",
   "--sp-carousel-gap-size",
   "--sp-message-info-rim-color", "--sp-message-info-wash-color",
   "--sp-message-warning-rim-color", "--sp-message-warning-wash-color",

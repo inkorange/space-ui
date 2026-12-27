@@ -9,6 +9,7 @@ import { DropdownMenu } from "./DropdownMenu";
 import { Popover } from "./Popover";
 import { Tooltip } from "./Tooltip";
 import { Button } from "./Button";
+import { Toast } from "./Toast";
 
 /** A native <dialog> keeps its content in the DOM when shut — the browser
  *  hides it with CSS, which happy-dom does not apply. Its own `open` is what
@@ -309,5 +310,66 @@ describe("Tooltip behaviour", () => {
       </Tooltip>,
     );
     expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+});
+
+describe("Toast behaviour", () => {
+  /** The application owns `open`; the toast only reports the dismissal. */
+  const Notice = ({ onOpenChange }: { onOpenChange?: (o: boolean) => void }) => {
+    const [open, setOpen] = useState(true);
+    return (
+      <Toast
+        open={open}
+        onOpenChange={(o) => {
+          setOpen(o);
+          onOpenChange?.(o);
+        }}
+      >
+        We have updated our terms
+      </Toast>
+    );
+  };
+
+  it("reports the dismissal to the application", async () => {
+    const onOpenChange = vi.fn();
+    render(<Notice onOpenChange={onOpenChange} />);
+    await userEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("stays in the DOM once dismissed, so it can slide away", async () => {
+    // The shared reveal holds `display` through the fade — if the component
+    // unmounted on close there would be nothing left to animate, and the bar
+    // would vanish instead of leaving. happy-dom applies no CSS, so the
+    // attribute is what says whether it is showing.
+    render(<Notice />);
+    const bar = screen.getByRole("status");
+    expect(bar).toHaveAttribute("data-open", "true");
+
+    await userEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+
+    await waitFor(() => expect(bar).toHaveAttribute("data-open", "false"));
+    expect(bar).toBeInTheDocument();
+  });
+
+  it("does not render at all before its first open", () => {
+    render(
+      <Toast open={false} onOpenChange={() => {}}>
+        Nothing to see
+      </Toast>,
+    );
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("never steals focus from what the reader was doing", async () => {
+    render(
+      <>
+        <Button>Somewhere else</Button>
+        <Notice />
+      </>,
+    );
+    const other = screen.getByRole("button", { name: "Somewhere else" });
+    other.focus();
+    expect(document.activeElement).toBe(other);
   });
 });

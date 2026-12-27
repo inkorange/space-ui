@@ -1,0 +1,214 @@
+@use "../styles/type" as *;
+@use "../styles/reveal" as *;
+
+/* A toast is Message's material, pinned to an edge of the viewport: the same
+   lit leading edge and the same three variant hues. It reuses Message's
+   variant tokens rather than declaring its own, because `info` means one
+   thing in this library and should not be able to drift into two shades of
+   it. The one departure is that its surface is opaque — see the note on
+   `.inner` below.
+
+   @token --sp-toast-max-width How wide the bar's contents may grow before
+     they stop and centre. The bar itself always spans the viewport; this is
+     the readable column inside it. */
+
+.toast {
+  position: fixed;
+  /* Spans the viewport so the bar reads as part of the window's furniture
+     rather than a floating card. */
+  inset-inline: 0;
+  /* Below the panels that open over it (Select and Autocomplete sit at 50)
+     and far below Tooltip at 1000: a standing notice should yield to the
+     transient surface a reader just opened, not cover it. */
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  padding: var(--spacing-md);
+  /* The bar is viewport-wide but its contents are not, so the empty flanks
+     must not swallow clicks meant for the page behind them. */
+  pointer-events: none;
+
+  /* The library's one reveal, keyed to the open attribute — the same glide
+     and fade Popover, Tooltip, DropdownMenu and Dialog use, including its
+     reduced-motion handling. It also holds `display` through the fade, which
+     is what lets the bar slide away rather than disappear. */
+  @include reveal('[data-open="true"]', '[data-open="false"]');
+}
+
+/* Travel the bar's own height rather than the shared eight pixels, so a
+   pinned toast rises in from off-screen and slides back out through the edge
+   it came from instead of fading on the spot. A percentage here resolves
+   against this element's own border box, which is exactly the distance that
+   clears the edge however tall the message turns out to be.
+   `prefers-reduced-motion` still zeroes both offsets through the mixin. */
+.toast[data-placement="bottom"] {
+  bottom: 0;
+  --_reveal-y: 100%;
+}
+
+.toast[data-placement="top"] {
+  top: 0;
+  --_reveal-y: -100%;
+}
+
+/* A leaving surface reads its transition from its closed state, which is the
+   mixin's 100ms fade against a 160ms glide. Over eight pixels that is right;
+   over the bar's whole height it is not, because the fade finishes while the
+   bar is still barely moving and the eye reads a blink rather than an exit.
+   Both are slowed to the same 220ms here, so the bar is still visible for the
+   journey it is making. Scoped to :not([data-open="true"]) so the entrance —
+   which has its own, longer settle — is left alone. */
+.toast[data-placement="bottom"]:not([data-open="true"]),
+.toast[data-placement="top"]:not([data-open="true"]) {
+  transition:
+    opacity 220ms ease-in,
+    transform 220ms ease-in,
+    overlay 220ms allow-discrete,
+    display 220ms allow-discrete;
+}
+
+/* Positioned by the application instead — how several toasts are shown, in
+   a container it owns and arranges. Back to the small travel: a static bar
+   has no edge to leave through, and sliding its own height would send it
+   across whatever is stacked beneath it. */
+.toast[data-placement="static"] {
+  position: static;
+  --_reveal-y: #{$reveal-travel};
+}
+
+.inner {
+  pointer-events: auto;
+  position: relative;
+  width: 100%;
+  max-width: var(--sp-toast-max-width);
+  display: flex;
+  /* Centred, not top-aligned as on Message. The dismiss button is a 36px tap
+     target and a line of text is 20px, so the button — not the message — sets
+     the height of the bar. Top-aligning left a one-line notice sitting against
+     the ceiling with 16px of slack beneath it, which read as a mistake. */
+  align-items: center;
+  gap: var(--spacing-md);
+  /* Left matches Message: the lit edge sits inside the box, so an even inset
+     would leave the glyph short of the clearance the right side gets. */
+  padding: var(--spacing-md) var(--spacing-md) var(--spacing-md) var(--spacing-lg);
+  border-radius: var(--sp-radius-lg);
+  overflow: hidden;
+
+  /* Opaque, where every other surface in the library is translucent. A panel
+     that sits *in* the page can let the page show through it, because what
+     shows through is the ground it belongs to. This one sits *over* the page
+     and over whatever happens to scroll beneath it — a chart, a photograph, a
+     block of body text — and a notice you can read the page through is a
+     notice nobody reads. Same channel tokens as the glass, so a re-pointed
+     palette still moves it; only the alpha is gone. */
+  background:
+    linear-gradient(180deg, var(--_wash), transparent 60%),
+    linear-gradient(180deg, rgb(var(--sp-glass-rgb)), rgb(var(--sp-glass-deep-rgb)));
+  border: 1px solid rgb(var(--sp-rim-rgb) / 0.14);
+  /* Deeper than Message's: this one floats over the page rather than sitting
+     in it, and needs to read as lifted off the ground. */
+  box-shadow: 0 12px 40px rgb(var(--sp-shadow-rgb) / 0.6);
+  color: var(--sp-glass-text);
+}
+
+/* The leading edge, as on Message — a lit bar rather than a full coloured
+   border, so the variant is unmistakable without the panel shouting. */
+.inner::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  background: var(--_rim);
+  box-shadow: 0 0 12px -1px var(--_rim);
+}
+
+.info {
+  --_rim: var(--sp-message-info-rim-color);
+  --_wash: var(--sp-message-info-wash-color);
+}
+
+.warning {
+  --_rim: var(--sp-message-warning-rim-color);
+  --_wash: var(--sp-message-warning-wash-color);
+}
+
+/* Alert borrows the ember glass, the warm limb the destructive Button wears,
+   so bad news looks the same wherever it appears. */
+.alert {
+  --_rim: var(--sp-message-alert-rim-color);
+  --_wash: var(--sp-message-alert-wash-color);
+}
+
+.alert .inner {
+  background:
+    linear-gradient(180deg, var(--_wash), transparent 60%),
+    linear-gradient(
+      180deg,
+      rgb(var(--sp-ember-glass-rgb)),
+      rgb(var(--sp-ember-glass-deep-rgb))
+    );
+  border-color: rgb(var(--sp-ember-rim-rgb) / 0.18);
+}
+
+.icon {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--_rim);
+}
+
+.body {
+  /* Takes the slack, so the dismiss button is pushed to the far edge. */
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--sp-font-sm);
+  font-weight: 600;
+  line-height: rem(20);
+}
+
+.text {
+  font-size: var(--sp-font-sm);
+  line-height: rem(20);
+  color: var(--sp-gray-text-dim);
+}
+
+/* With no title the body is a single line, and dimmed text alone reads as
+   disabled rather than informational. */
+.body > .text:only-child {
+  color: var(--sp-glass-text);
+}
+
+.dismiss {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  /* On the control ladder rather than sized to the glyph: this is a target a
+     reader has to hit, often on a phone. */
+  width: var(--sp-control-height-sm);
+  height: var(--sp-control-height-sm);
+  padding: 0;
+  border: none;
+  border-radius: var(--sp-radius-full);
+  background: none;
+  color: var(--sp-gray-text-dim);
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.dismiss:hover {
+  background: rgb(var(--sp-sheen-rgb) / 0.08);
+  color: var(--sp-glass-text);
+}
+
+.dismiss:focus-visible {
+  outline: 2px solid var(--sp-focus-ring);
+  outline-offset: 2px;
+}

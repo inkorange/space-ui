@@ -223,6 +223,12 @@ five questions — glass, light, accent, and the two base lengths — and writes
 the file. The preview is not a rendering of that file; it *is* that file,
 injected live, so what you see is what downloads.
 
+<a href="https://space-components.vercel.app/?story=palettes--generator">
+  <img alt="The SpaceUI token generator: colour wells for glass, light and accent and sliders for the spacing, radius and button-radius bases on the left; on the right the same components repainted live by those values — a card, a tab strip, the button height ladder, an input, a select, sliders, a checkbox, a switch, radios and a message banner"
+       src="https://raw.githubusercontent.com/inkorange/space-ui/main/.github/assets/generator.jpg"
+       width="100%">
+</a>
+
 Two lengths, because the scales derive from them. `--sp-grid-base-size` sets
 the spacing rhythm: every step is a multiple of it, so 4px gives a dense
 application and 10px a roomy one. `--sp-radius-base-size` does the same for
@@ -256,7 +262,7 @@ it exposes.
 | **Layout** | [Card](https://space-components.vercel.app/?story=components--layout--card) · [Carousel](https://space-components.vercel.app/?story=components--layout--carousel) · [Flex](https://space-components.vercel.app/?story=components--layout--flex-and-grid) · [Grid](https://space-components.vercel.app/?story=components--layout--flex-and-grid) · [Box](https://space-components.vercel.app/?story=components--layout--flex-and-grid) · [Pagination](https://space-components.vercel.app/?story=components--layout--pagination) |
 | **Forms** | [Autocomplete](https://space-components.vercel.app/?story=components--forms--autocomplete) · [Checkbox](https://space-components.vercel.app/?story=components--forms--checkbox) · [TextField](https://space-components.vercel.app/?story=components--forms--text-field) · [TextArea](https://space-components.vercel.app/?story=components--forms--text-area) · [Select](https://space-components.vercel.app/?story=components--forms--select) · [Slider](https://space-components.vercel.app/?story=components--forms--slider) · [RadioGroup](https://space-components.vercel.app/?story=components--forms--radio-group) · [Switch](https://space-components.vercel.app/?story=components--forms--switch) |
 | **Buttons** | [Button](https://space-components.vercel.app/?story=components--buttons--buttons) · [IconToggle](https://space-components.vercel.app/?story=components--buttons--icon-toggle) |
-| **Feedback** | [Loader](https://space-components.vercel.app/?story=components--feedback--loader) · [Progress](https://space-components.vercel.app/?story=components--feedback--progress) · [Message](https://space-components.vercel.app/?story=components--feedback--message) |
+| **Feedback** | [Loader](https://space-components.vercel.app/?story=components--feedback--loader) · [Progress](https://space-components.vercel.app/?story=components--feedback--progress) · [Message](https://space-components.vercel.app/?story=components--feedback--message) · [Toast](https://space-components.vercel.app/?story=components--feedback--toast) |
 | **Overlays** | [Dialog](https://space-components.vercel.app/?story=components--overlays--dialog) · [AlertDialog](https://space-components.vercel.app/?story=components--overlays--alert-dialog) · [DropdownMenu](https://space-components.vercel.app/?story=components--overlays--dropdown-menu) · [Popover](https://space-components.vercel.app/?story=components--overlays--popover) · [Tabs](https://space-components.vercel.app/?story=components--overlays--tabs) · [Tooltip](https://space-components.vercel.app/?story=components--overlays--tooltip) |
 | **Icons** | [20 icons](https://space-components.vercel.app/?story=components--icons--all-icons) |
 | **Foundations** | [Color](https://space-components.vercel.app/?story=foundations--color) · [Spacing](https://space-components.vercel.app/?story=foundations--spacing) · [Type scale](https://space-components.vercel.app/?story=foundations--type-scale) · [Motion](https://space-components.vercel.app/?story=foundations--motion) · [Token usage](https://space-components.vercel.app/?story=foundations--token-usage) |

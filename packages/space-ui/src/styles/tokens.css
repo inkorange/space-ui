@@ -127,6 +127,11 @@
      trigger rather than turning into a second page. */
   --sp-popover-panel-max-width: 22rem;
 
+  /* Toast. The bar spans the viewport; this caps the readable column inside
+     it, so a notice on a wide monitor stays a line of text rather than
+     stretching edge to edge. In rem so it grows with the reader's type. */
+  --sp-toast-max-width: 46rem;
+
   /* Carousel. Only the gap has a global default. The view count deliberately
      does not: declared here, it would override every carousel's perView prop.
      Set --sp-carousel-view-count on a carousel or its ancestor instead. */

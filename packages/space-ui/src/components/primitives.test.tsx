@@ -30,6 +30,7 @@ import { Tabs } from "./Tabs";
 import { Button } from "./Button";
 import { Loader } from "./Loader";
 import { Message } from "./Message";
+import { Toast } from "./Toast";
 import { Autocomplete } from "./Autocomplete";
 import { Pagination, pageCount, pageWindow } from "./Pagination";
 import { Popover } from "./Popover";
@@ -653,6 +654,67 @@ describe("Tooltip", () => {
     );
     expect(out).toBe("<button type=\"button\">x</button>");
     expect(out).not.toContain("aria-describedby");
+  });
+});
+
+describe("Toast", () => {
+  const noop = () => {};
+
+  it("renders nothing until it has been open once", () => {
+    // A page whose toast never shows should pay nothing for it — no markup,
+    // no live region sitting in the document announcing an empty string.
+    expect(html(<Toast open={false} onOpenChange={noop}>x</Toast>)).toBe("");
+  });
+
+  it("renders when open", () => {
+    const out = html(<Toast open onOpenChange={noop}>Terms changed</Toast>);
+    expect(out).toContain("Terms changed");
+    expect(out).toContain('data-open="true"');
+  });
+
+  it("pins to the bottom unless told otherwise", () => {
+    expect(html(<Toast open onOpenChange={noop}>x</Toast>)).toContain('data-placement="bottom"');
+    for (const p of ["top", "static"] as const) {
+      expect(html(<Toast open placement={p} onOpenChange={noop}>x</Toast>)).toContain(
+        `data-placement="${p}"`,
+      );
+    }
+  });
+
+  it("announces alerts assertively and everything else politely", () => {
+    // Same contract as Message: role="alert" interrupts a screen reader, so
+    // it is reserved for something already wrong.
+    expect(html(<Toast open variant="alert" onOpenChange={noop}>x</Toast>)).toContain('role="alert"');
+    for (const v of ["info", "warning"] as const) {
+      const out = html(<Toast open variant={v} onOpenChange={noop}>x</Toast>);
+      expect(out).toContain('role="status"');
+      expect(out).toContain('aria-live="polite"');
+    }
+  });
+
+  it("carries no glyph unless one is passed", () => {
+    // Unlike Message, which leads with a glyph for its variant. The only svg
+    // in a default toast is the dismiss button's cross.
+    const out = html(<Toast open variant="warning" onOpenChange={noop}>x</Toast>);
+    expect(out.match(/<svg/g)).toHaveLength(1);
+    expect(
+      html(<Toast open icon={<span>!</span>} onOpenChange={noop}>x</Toast>),
+    ).toContain("<span>!</span>");
+  });
+
+  it("gives the dismiss button an accessible name", () => {
+    // It is an icon button: without this it announces as "button".
+    expect(html(<Toast open onOpenChange={noop}>x</Toast>)).toContain('aria-label="Dismiss"');
+    expect(
+      html(<Toast open dismissLabel="Hide notice" onOpenChange={noop}>x</Toast>),
+    ).toContain('aria-label="Hide notice"');
+  });
+
+  it("is not a dialog — it never takes focus or traps it", () => {
+    const out = html(<Toast open onOpenChange={noop}>x</Toast>);
+    expect(out).not.toContain('role="dialog"');
+    expect(out).not.toContain("aria-modal");
+    expect(out).not.toContain("autofocus");
   });
 });
 
