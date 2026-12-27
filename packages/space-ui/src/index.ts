@@ -107,6 +107,12 @@ export { Switch, type SwitchProps } from "./components/Switch";
 export { RadioGroup, type RadioGroupProps, type RadioGroupItemProps } from "./components/RadioGroup";
 export { Progress, type ProgressProps } from "./components/Progress";
 export { Message, type MessageProps, type MessageVariant } from "./components/Message";
+export {
+  Toast,
+  type ToastProps,
+  type ToastVariant,
+  type ToastPlacement,
+} from "./components/Toast";
 export { Dialog, type DialogProps } from "./components/Dialog";
 export { AlertDialog, type AlertDialogProps } from "./components/AlertDialog";
 export { DropdownMenu, type DropdownMenuProps, type DropdownMenuItemProps } from "./components/DropdownMenu";
